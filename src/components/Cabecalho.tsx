@@ -22,6 +22,11 @@ export async function Cabecalho() {
             <Link href="/campanhas" className="text-black/70 hover:text-black">
               Campanhas
             </Link>
+            {eu.papel === "admin" && (
+              <Link href="/conferencia" className="text-black/70 hover:text-black">
+                Conferência
+              </Link>
+            )}
           </nav>
         )}
         <div className="ml-auto flex items-center gap-4 text-sm text-black/60">
