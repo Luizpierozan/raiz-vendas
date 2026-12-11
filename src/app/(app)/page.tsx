@@ -34,8 +34,12 @@ async function Conteudo() {
           <p className="font-medium">Comissões</p>
           <p className="mt-1 text-sm text-black/60">Por mês e por vendedor: a pagar, pago, estornos e cada lançamento.</p>
         </Link>
+        <Link href="/campanhas" className="rounded-xl border border-black/10 bg-white p-5 hover:border-green-800">
+          <p className="font-medium">Campanhas</p>
+          <p className="mt-1 text-sm text-black/60">Metas da equipe e de cada vendedor, com o progresso de Nova compra.</p>
+        </Link>
         <div className="rounded-xl border border-dashed border-black/15 p-5 text-black/50">
-          <p className="font-medium">Campanhas, cobrança e cadastros</p>
+          <p className="font-medium">Cobrança e cadastros</p>
           <p className="mt-1 text-sm">Nas próximas etapas.</p>
         </div>
       </div>
