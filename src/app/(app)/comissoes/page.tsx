@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { Fechamento } from "./Fechamento";
 import {
   FINALIDADE,
   STATUS_COMISSAO,
@@ -61,6 +62,8 @@ type Lista = { total: number; soma: number; pagina: number; limite: number; iten
 
 type Filtros = { competencia?: string; vendedora?: string; status?: string; pagina?: string };
 
+const AVISO: Record<string, string> = { fechado: "Mês fechado.", reaberto: "Mês reaberto.", pago: "Pagamento registrado." };
+
 const LIMITE = 100;
 
 function texto(v: string | string[] | undefined) {
@@ -116,6 +119,9 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/comissoes"
   const l = lista.data as Lista;
   const vendedoraSel = r.vendedoras.find((v) => v.id === f.vendedora);
   const ehVendedora = r.papel === "vendedora";
+  const aviso = texto(sp.aviso);
+  const erro = texto(sp.erro);
+  const hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
 
   return (
     <>
@@ -145,6 +151,10 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/comissoes"
           </button>
         </form>
       </div>
+
+      {aviso && <p className="mt-4 rounded-lg bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{AVISO[aviso] ?? aviso}</p>}
+      {erro && <p className="mt-4 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-800">Não foi possível: {erro}</p>}
+      <Fechamento competencia={r.competencia} hoje={hoje} />
 
       {vendedoraSel && (
         <p className="mt-4 text-sm text-black/60">
@@ -264,9 +274,9 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/comissoes"
 
 function SituacaoFechamento({ r }: { r: Resumo }) {
   if (r.competencia < "2026-12-01") return <span>paga fora do sistema (antes de dez/2026)</span>;
-  if (!r.fechamento) return <span>em aberto — fecha no início do mês seguinte, pagamento de 1 a 7</span>;
-  if (r.fechamento.pago_em) return <span>paga em {formatarData(r.fechamento.pago_em)}</span>;
-  return <span>fechamento: {r.fechamento.status}</span>;
+  if (!r.fechamento || r.fechamento.status === "aberto") return <span>em aberto — fecha no início do mês seguinte, pagamento de 1 a 7</span>;
+  if (r.fechamento.pago_em) return <span>paga em {formatarData(r.fechamento.pago_em + "T12:00:00")}</span>;
+  return <span>fechado, aguardando pagamento</span>;
 }
 
 function Cartoes({ t, f }: { t: Totais; f: Filtros }) {
