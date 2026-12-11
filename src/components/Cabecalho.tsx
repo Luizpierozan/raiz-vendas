@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { buscarEu } from "@/lib/eu";
 
-const PAPEL: Record<string, string> = { admin: "Administrador", gestor: "Gestor", vendedora: "Vendedora" };
+const PAPEL: Record<string, string> = { admin: "Administrador", gestor: "Gestor", vendedora: "Vendedor" };
 
 export async function Cabecalho() {
   const { eu } = await buscarEu();
@@ -15,6 +15,9 @@ export async function Cabecalho() {
           <nav className="flex gap-4 text-sm">
             <Link href="/vendas" className="text-black/70 hover:text-black">
               Vendas
+            </Link>
+            <Link href="/comissoes" className="text-black/70 hover:text-black">
+              Comissões
             </Link>
           </nav>
         )}

@@ -52,3 +52,21 @@ export const FORMA_PAGAMENTO: Record<string, string> = {
   HYBRID: "Híbrido",
   DIRECT_DEBIT: "Débito",
 };
+
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+/** "2026-12-01" → "dez/2026" (sem fuso: competência é só ano-mês). */
+export function formatarCompetencia(c: string | null | undefined) {
+  if (!c) return "—";
+  const [a, m] = c.split("-");
+  return `${MESES[Number(m) - 1]}/${a}`;
+}
+
+export const STATUS_COMISSAO: Record<string, { rotulo: string; cor: string }> = {
+  prevista: { rotulo: "Prevista", cor: "bg-sky-100 text-sky-800" },
+  liberada: { rotulo: "Liberada", cor: "bg-emerald-100 text-emerald-800" },
+  paga: { rotulo: "Paga", cor: "bg-stone-200 text-stone-700" },
+  suspensa: { rotulo: "Suspensa", cor: "bg-amber-100 text-amber-800" },
+  pendente_revisao: { rotulo: "Em revisão", cor: "bg-amber-100 text-amber-800" },
+  cancelada: { rotulo: "Cancelada", cor: "bg-stone-200 text-stone-500" },
+  estornada: { rotulo: "Estornada", cor: "bg-orange-100 text-orange-800" },
+};

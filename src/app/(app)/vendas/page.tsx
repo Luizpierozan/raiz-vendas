@@ -128,7 +128,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/vendas">["
               <th className="px-3 py-2 font-medium">Data</th>
               <th className="px-3 py-2 font-medium">Cliente</th>
               <th className="px-3 py-2 font-medium">Produto</th>
-              <th className="px-3 py-2 font-medium">Vendedora</th>
+              <th className="px-3 py-2 font-medium">Vendedor</th>
               <th className="px-3 py-2 font-medium">Status</th>
               <th className="px-3 py-2 font-medium">Pagamento</th>
               <th className="px-3 py-2 text-right font-medium">Receita</th>
@@ -242,7 +242,7 @@ function FormFiltros({ f, o }: { f: Filtros; o: Opcoes }) {
         ))}
       </select>
       <select name="vendedora" defaultValue={f.vendedora ?? ""} className={campo}>
-        <option value="">Todas as vendedoras</option>
+        <option value="">Todos os vendedores</option>
         {(o.vendedoras ?? []).map((v) => (
           <option key={v.id} value={v.id}>
             {v.nome}
