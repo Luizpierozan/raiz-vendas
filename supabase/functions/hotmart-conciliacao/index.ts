@@ -6,7 +6,7 @@ import postgres from "npm:postgres@3.4.5";
 
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 1, prepare: false });
 const API = "https://developers.hotmart.com/payments/api/v1";
-const STATUS = ["APPROVED", "COMPLETE", "CANCELLED", "REFUNDED", "PARTIALLY_REFUNDED", "CHARGEBACK", "PROTESTED", "DISPUTE", "EXPIRED"];
+const STATUS = ["APPROVED", "COMPLETE", "CANCELLED", "REFUNDED", "PARTIALLY_REFUNDED", "CHARGEBACK", "PROTESTED", "EXPIRED"];
 
 // deno-lint-ignore no-explicit-any
 type Item = any;
@@ -46,7 +46,8 @@ async function get(tk: string, caminho: string, params: Record<string, unknown>)
     const r = await fetch(u, { headers: { Authorization: `Bearer ${tk}`, "Content-Type": "application/json" } });
     if (r.ok) return await r.json();
     if ((r.status === 429 || r.status >= 500) && tentativa < 4) { await esperar(2000 * (tentativa + 1)); continue; }
-    throw new Error(`${caminho} ${params.transaction_status ?? params.transaction ?? ""}: HTTP ${r.status}`);
+    const corpo = (await r.text().catch(() => "")).slice(0, 300);
+    throw new Error(`${caminho} ${params.transaction_status ?? params.transaction ?? ""}: HTTP ${r.status} ${corpo}`);
   }
 }
 
@@ -90,13 +91,16 @@ function montar(it: Item, ev: string, s: string, quandoMs: number, modo: string,
   };
 }
 
-async function rodar(modo: string) {
-  const [exec] = await sql`select * from hotmart.conciliacao_iniciar(${modo})`;
+async function rodar(modo: string, simular = false) {
+  const [exec] = simular ? [{ id: null, janela_inicio: modo === "completo" ? "2025-09-23" : new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10) }]
+                          : await sql`select * from hotmart.conciliacao_iniciar(${modo})`;
   const pendencias: Pendencia[] = [];
   let consultadas = 0, corrigidas = 0, erro: string | null = null;
   try {
     const tk = await token();
-    const inicio = new Date(exec.janela_inicio + "T00:00:00Z").getTime(), fim = Date.now();
+    const jan = exec.janela_inicio; // o driver devolve date como Date
+    const inicio = (jan instanceof Date ? jan : new Date(`${jan}T00:00:00Z`)).getTime(), fim = Date.now();
+    if (!Number.isFinite(inicio)) throw new Error(`janela inválida: ${jan}`);
     const itens = new Map<string, Item>();
     for (const s of STATUS) {
       let pagina: string | undefined;
@@ -110,8 +114,12 @@ async function rodar(modo: string) {
       } while (pagina);
     }
     consultadas = itens.size;
+    const falhas = pendencias.filter((p) => p.motivo === "falha ao consultar a API").length;
+    if (falhas === STATUS.length) throw new Error("nenhuma consulta à API funcionou (ver pendências)");
+    if (falhas > 0) erro = `${falhas} de ${STATUS.length} consultas à API falharam (ver pendências)`;
     const lista = [...itens.values()].map((it) => ({ t: it.purchase.transaction, s: it.purchase.status }));
     const acoes = await sql`select * from hotmart.conciliacao_comparar(${sql.json(lista)}::jsonb)`;
+    if (simular) return { simulacao: true, modo, consultadas, pendencias, acoes: acoes.map((a) => ({ ...a, aprovada_em: itens.get(a.transacao)?.purchase?.approved_date ?? null, produto: itens.get(a.transacao)?.product?.name })) };
 
     for (const a of acoes) {
       const it = itens.get(a.transacao), aprov: number | null = it?.purchase?.approved_date ?? null;
@@ -158,6 +166,7 @@ Deno.serve(async (req) => {
   if (!seg || !iguais(req.headers.get("x-chave") ?? "", seg.decrypted_secret)) return json(401, { erro: "não autorizado" });
   const corpo = await req.json().catch(() => ({}));
   const modo = ["diario", "completo", "manual"].includes(corpo.modo) ? corpo.modo : "diario";
+  if (corpo.simular) return json(200, await rodar(modo, true));
   if (corpo.esperar) return json(200, await rodar(modo));
   // @ts-ignore EdgeRuntime existe no Supabase
   EdgeRuntime.waitUntil(rodar(modo).catch((e) => console.error("conciliacao falhou", msg(e))));
