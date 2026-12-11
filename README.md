@@ -33,3 +33,10 @@ npm run dev
 - Variáveis de ambiente na Vercel: `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
   (chave pública). Nenhuma chave secreta.
 - O endereço do app precisa estar em Supabase → Authentication → URL Configuration → Redirect URLs.
+
+## Webhook da Hotmart
+
+`supabase/functions/hotmart-webhook` — Edge Function publicada no projeto Supabase `analytics-araiz`
+(sem verificação de JWT; a segurança é o hottok). Ela só grava o evento; o processamento roda por
+agendamento no banco (pg_cron, a cada 10 min). Secret necessário: `HOTMART_HOTTOK`.
+

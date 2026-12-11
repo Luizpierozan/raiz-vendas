@@ -1,18 +1,18 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { Barra, SITUACAO, dataCurta } from "../Barra";
+import { Barra, BarraNiveis, SITUACAO, dataCurta, proximoNivel, type Nivel } from "../Barra";
 
 type Campanha = {
   id: number;
   nome: string;
   descricao: string | null;
   inicio: string;
-  fim: string;
+  fim: string | null;
   situacao: string;
-  dias_total: number;
+  dias_total: number | null;
   dias_passados: number;
-  meta_equipe: number | null;
+  metas_equipe: Nivel[];
   meta_individual: number | null;
   pode_editar: boolean;
   vendas_equipe: number;
@@ -38,7 +38,10 @@ async function Conteudo({ params, searchParams }: PageProps<"/campanhas/[id]">) 
   const c = data as Campanha;
   const st = SITUACAO[c.situacao] ?? SITUACAO.inativa;
   const projecao =
-    c.situacao === "em_andamento" && c.dias_passados > 0 ? Math.round((c.vendas_equipe / c.dias_passados) * c.dias_total) : null;
+    c.situacao === "em_andamento" && c.dias_total && c.dias_passados > 0
+      ? Math.round((c.vendas_equipe / c.dias_passados) * c.dias_total)
+      : null;
+  const prox = c.metas_equipe.length > 0 ? proximoNivel(c.metas_equipe, c.vendas_equipe) : null;
   const maxSemana = Math.max(1, ...c.por_semana.map((s) => s.vendas));
 
   return (
@@ -50,7 +53,9 @@ async function Conteudo({ params, searchParams }: PageProps<"/campanhas/[id]">) 
         <div>
           <h1 className="text-2xl font-semibold">{c.nome}</h1>
           <p className="mt-1 text-sm text-black/60">
-            {dataCurta(c.inicio)} a {dataCurta(c.fim)} · dia {Math.min(c.dias_passados, c.dias_total)} de {c.dias_total}{" "}
+            {c.fim
+              ? `${dataCurta(c.inicio)} a ${dataCurta(c.fim)} · dia ${Math.min(c.dias_passados, c.dias_total ?? 0)} de ${c.dias_total}`
+              : `desde ${dataCurta(c.inicio)} · sem data final · dia ${c.dias_passados}`}{" "}
             <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-medium ${st.cor}`}>{st.rotulo}</span>
           </p>
           {c.descricao && <p className="mt-2 max-w-2xl text-sm text-black/70">{c.descricao}</p>}
@@ -64,16 +69,20 @@ async function Conteudo({ params, searchParams }: PageProps<"/campanhas/[id]">) 
 
       <section className="mt-4 grid gap-3 sm:grid-cols-3">
         <div className="rounded-xl border border-black/10 bg-white p-4 sm:col-span-2">
-          <p className="text-xs uppercase tracking-wide text-black/50">Equipe</p>
+          <p className="text-xs uppercase tracking-wide text-black/50">Geral da campanha</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">
-            {c.vendas_equipe}
-            {c.meta_equipe && <span className="text-base font-normal text-black/50"> de {c.meta_equipe} vendas</span>}
+            {c.vendas_equipe} <span className="text-base font-normal text-black/50">vendas de Nova compra</span>
           </p>
-          <div className="mt-2"><Barra valor={c.vendas_equipe} meta={c.meta_equipe} /></div>
-          {projecao != null && c.meta_equipe && (
-            <p className="mt-2 text-xs text-black/50">
-              No ritmo atual, termina com cerca de {projecao} vendas ({Math.round((projecao / c.meta_equipe) * 100)}% da meta).
+          {prox && (
+            <p className="text-sm text-black/60">
+              {c.vendas_equipe >= prox.vendas
+                ? `Meta ${prox.ordem} batida!`
+                : `Faltam ${prox.vendas - c.vendas_equipe} para a Meta ${prox.ordem} (${prox.vendas}).`}
             </p>
+          )}
+          <div className="mt-1"><BarraNiveis valor={c.vendas_equipe} niveis={c.metas_equipe} /></div>
+          {projecao != null && prox && (
+            <p className="mt-2 text-xs text-black/50">No ritmo atual, termina com cerca de {projecao} vendas.</p>
           )}
         </div>
         <div className="rounded-xl border border-black/10 bg-white p-4">
@@ -105,7 +114,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/campanhas/[id]">) 
               {c.vendedores.map((v) => (
                 <tr key={v.id} className="border-b border-black/5 last:border-0">
                   <td className="px-3 py-2">
-                    <Link href={`/vendas?vendedora=${v.id}&finalidade=nova_compra&de=${c.inicio}&ate=${c.fim}`} className="font-medium hover:underline">
+                    <Link href={`/vendas?vendedora=${v.id}&finalidade=nova_compra&de=${c.inicio}${c.fim ? `&ate=${c.fim}` : ""}`} className="font-medium hover:underline">
                       {v.nome}
                     </Link>
                     {v.status !== "ativa" && <span className="ml-1 text-xs text-black/40">(ex-equipe)</span>}

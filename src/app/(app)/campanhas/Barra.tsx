@@ -17,3 +17,31 @@ export const SITUACAO: Record<string, { rotulo: string; cor: string }> = {
 };
 
 export const dataCurta = (d: string) => d.split("-").reverse().join("/");
+
+export type Nivel = { ordem: number; vendas: number };
+
+/** Próxima meta ainda não batida (ou a última, se todas foram batidas). */
+export function proximoNivel(niveis: Nivel[], vendas: number) {
+  return niveis.find((n) => vendas < n.vendas) ?? niveis[niveis.length - 1];
+}
+
+/** Barra com marcas das metas (Meta 1, Meta 2…). */
+export function BarraNiveis({ valor, niveis }: { valor: number; niveis: Nivel[] }) {
+  if (niveis.length === 0) return null;
+  const topo = niveis[niveis.length - 1].vendas;
+  const pct = Math.min(100, (valor / topo) * 100);
+  return (
+    <div className="pt-5">
+      <div className="relative h-3 w-full rounded-full bg-black/10">
+        <div className="h-full rounded-full bg-green-800" style={{ width: `${pct}%` }} />
+        {niveis.map((n) => (
+          <div key={n.ordem} className="absolute top-0 h-3 border-l-2 border-white" style={{ left: `${(n.vendas / topo) * 100}%` }}>
+            <span className={`absolute -top-5 -translate-x-1/2 whitespace-nowrap text-[11px] ${valor >= n.vendas ? "font-semibold text-emerald-700" : "text-black/50"}`}>
+              Meta {n.ordem}: {n.vendas}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -2,15 +2,15 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { criarClienteServidor } from "@/lib/supabase/server";
 import { buscarEu } from "@/lib/eu";
-import { Barra, SITUACAO, dataCurta } from "./Barra";
+import { Barra, BarraNiveis, SITUACAO, dataCurta, proximoNivel, type Nivel } from "./Barra";
 
 type Item = {
   id: number;
   nome: string;
   inicio: string;
-  fim: string;
+  fim: string | null;
   situacao: string;
-  meta_equipe: number | null;
+  metas_equipe: Nivel[];
   vendas_equipe: number;
   minhas_vendas: number | null;
   minha_meta: number | null;
@@ -64,15 +64,19 @@ async function Conteudo() {
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${st.cor}`}>{st.rotulo}</span>
               </div>
               <p className="mt-1 text-xs text-black/50">
-                {dataCurta(c.inicio)} a {dataCurta(c.fim)} · {(c.produtos ?? []).join(", ")}
+                {c.fim ? `${dataCurta(c.inicio)} a ${dataCurta(c.fim)}` : `desde ${dataCurta(c.inicio)}, sem data final`} · {(c.produtos ?? []).join(", ")}
               </p>
               <div className="mt-3 grid gap-3 sm:grid-cols-2">
                 <div>
                   <p className="text-sm">
-                    Equipe: <strong>{c.vendas_equipe}</strong>
-                    {c.meta_equipe ? ` de ${c.meta_equipe}` : ""} vendas
+                    Geral: <strong>{c.vendas_equipe}</strong> vendas
+                    {c.metas_equipe.length > 0 &&
+                      (() => {
+                        const n = proximoNivel(c.metas_equipe, c.vendas_equipe);
+                        return c.vendas_equipe >= n.vendas ? ` · Meta ${n.ordem} batida` : ` · faltam ${n.vendas - c.vendas_equipe} para a Meta ${n.ordem}`;
+                      })()}
                   </p>
-                  <Barra valor={c.vendas_equipe} meta={c.meta_equipe} />
+                  <BarraNiveis valor={c.vendas_equipe} niveis={c.metas_equipe} />
                 </div>
                 {c.minhas_vendas != null && (
                   <div>

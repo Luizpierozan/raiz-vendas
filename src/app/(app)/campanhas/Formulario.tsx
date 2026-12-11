@@ -8,8 +8,8 @@ type Dados = {
     nome: string;
     descricao: string | null;
     inicio: string;
-    fim: string;
-    meta_equipe: number | null;
+    fim: string | null;
+    metas_equipe: number[];
     meta_individual: number | null;
     ativa: boolean;
     produtos: number[];
@@ -49,15 +49,24 @@ export async function Formulario({ id, erro }: { id?: number; erro?: string }) {
           <input type="date" name="inicio" required defaultValue={c?.inicio} className={campo} />
         </label>
         <label>
-          <span className={rotulo}>Fim</span>
-          <input type="date" name="fim" required defaultValue={c?.fim} className={campo} />
+          <span className={rotulo}>Fim (opcional)</span>
+          <input type="date" name="fim" defaultValue={c?.fim ?? ""} className={campo} />
+          <span className="text-xs text-black/50">Sem data final, conta até hoje.</span>
         </label>
+        <fieldset className="sm:col-span-2">
+          <legend className={rotulo}>Metas gerais da campanha (vendas)</legend>
+          <p className="text-xs text-black/50">Meta 1, Meta 2… cada uma maior que a anterior. Deixe em branco as que não usar.</p>
+          <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[1, 2, 3, 4].map((n) => (
+              <label key={n} className="text-sm text-black/60">
+                Meta {n}
+                <input type="number" min={1} name={`meta_equipe_${n}`} defaultValue={c?.metas_equipe?.[n - 1] ?? ""} className={campo} />
+              </label>
+            ))}
+          </div>
+        </fieldset>
         <label>
-          <span className={rotulo}>Meta da equipe (vendas)</span>
-          <input type="number" min={1} name="meta_equipe" defaultValue={c?.meta_equipe ?? ""} className={campo} />
-        </label>
-        <label>
-          <span className={rotulo}>Meta padrão por vendedor (vendas)</span>
+          <span className={rotulo}>Meta padrão por vendedor (opcional)</span>
           <input type="number" min={1} name="meta_individual" defaultValue={c?.meta_individual ?? ""} className={campo} />
         </label>
       </div>

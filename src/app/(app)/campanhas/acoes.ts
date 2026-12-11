@@ -16,7 +16,7 @@ export async function salvarCampanha(formData: FormData) {
     descricao: String(formData.get("descricao") ?? ""),
     inicio: String(formData.get("inicio") ?? ""),
     fim: String(formData.get("fim") ?? ""),
-    meta_equipe: String(formData.get("meta_equipe") ?? "").trim(),
+    metas_equipe: [1, 2, 3, 4].map((n) => String(formData.get(`meta_equipe_${n}`) ?? "").trim()).filter((m) => m !== ""),
     meta_individual: String(formData.get("meta_individual") ?? "").trim(),
     ativa: formData.get("ativa") === "on",
     produtos: formData.getAll("produtos").map(String),
