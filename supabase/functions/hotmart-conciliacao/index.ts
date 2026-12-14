@@ -7,6 +7,8 @@ import postgres from "npm:postgres@3.4.5";
 const sql = postgres(Deno.env.get("SUPABASE_DB_URL")!, { max: 1, prepare: false });
 const API = "https://developers.hotmart.com/payments/api/v1";
 const STATUS = ["APPROVED", "COMPLETE", "CANCELLED", "REFUNDED", "PARTIALLY_REFUNDED", "CHARGEBACK", "PROTESTED", "EXPIRED"];
+// Parcelas atrasadas (OVERDUE → PURCHASE_DELAYED, sql/024). Só entram quando a chamada pede {"atrasados": true}.
+const ATRASADOS = ["OVERDUE"];
 
 // deno-lint-ignore no-explicit-any
 type Item = any;
@@ -91,7 +93,8 @@ function montar(it: Item, ev: string, s: string, quandoMs: number, modo: string,
   };
 }
 
-async function rodar(modo: string, simular = false) {
+async function rodar(modo: string, simular = false, atrasados = false) {
+  const status = atrasados ? [...STATUS, ...ATRASADOS] : STATUS;
   const [exec] = simular ? [{ id: null, janela_inicio: modo === "completo" ? "2025-09-23" : new Date(Date.now() - 120 * 864e5).toISOString().slice(0, 10) }]
                           : await sql`select * from hotmart.conciliacao_iniciar(${modo})`;
   const pendencias: Pendencia[] = [];
@@ -102,7 +105,7 @@ async function rodar(modo: string, simular = false) {
     const inicio = (jan instanceof Date ? jan : new Date(`${jan}T00:00:00Z`)).getTime(), fim = Date.now();
     if (!Number.isFinite(inicio)) throw new Error(`janela inválida: ${jan}`);
     const itens = new Map<string, Item>();
-    for (const s of STATUS) {
+    for (const s of status) {
       let pagina: string | undefined;
       do {
         let j: Item;
@@ -115,11 +118,11 @@ async function rodar(modo: string, simular = false) {
     }
     consultadas = itens.size;
     const falhas = pendencias.filter((p) => p.motivo === "falha ao consultar a API").length;
-    if (falhas === STATUS.length) throw new Error("nenhuma consulta à API funcionou (ver pendências)");
-    if (falhas > 0) erro = `${falhas} de ${STATUS.length} consultas à API falharam (ver pendências)`;
+    if (falhas === status.length) throw new Error("nenhuma consulta à API funcionou (ver pendências)");
+    if (falhas > 0) erro = `${falhas} de ${status.length} consultas à API falharam (ver pendências)`;
     const lista = [...itens.values()].map((it) => ({ t: it.purchase.transaction, s: it.purchase.status }));
     const acoes = await sql`select * from hotmart.conciliacao_comparar(${sql.json(lista)}::jsonb)`;
-    if (simular) return { simulacao: true, modo, consultadas, pendencias, acoes: acoes.map((a) => ({ ...a, aprovada_em: itens.get(a.transacao)?.purchase?.approved_date ?? null, produto: itens.get(a.transacao)?.product?.name })) };
+    if (simular) return { simulacao: true, modo, atrasados, consultadas, pendencias, acoes: acoes.map((a) => ({ ...a, aprovada_em: itens.get(a.transacao)?.purchase?.approved_date ?? null, produto: itens.get(a.transacao)?.product?.name, recorrencia: itens.get(a.transacao)?.purchase?.recurrency_number ?? null, pedido_em: itens.get(a.transacao)?.purchase?.order_date ?? null })) };
 
     for (const a of acoes) {
       const it = itens.get(a.transacao), aprov: number | null = it?.purchase?.approved_date ?? null;
@@ -166,9 +169,10 @@ Deno.serve(async (req) => {
   if (!seg || !iguais(req.headers.get("x-chave") ?? "", seg.decrypted_secret)) return json(401, { erro: "não autorizado" });
   const corpo = await req.json().catch(() => ({}));
   const modo = ["diario", "completo", "manual"].includes(corpo.modo) ? corpo.modo : "diario";
-  if (corpo.simular) return json(200, await rodar(modo, true));
-  if (corpo.esperar) return json(200, await rodar(modo));
+  const atrasados = corpo.atrasados === true;
+  if (corpo.simular) return json(200, await rodar(modo, true, atrasados));
+  if (corpo.esperar) return json(200, await rodar(modo, false, atrasados));
   // @ts-ignore EdgeRuntime existe no Supabase
-  EdgeRuntime.waitUntil(rodar(modo).catch((e) => console.error("conciliacao falhou", msg(e))));
+  EdgeRuntime.waitUntil(rodar(modo, false, atrasados).catch((e) => console.error("conciliacao falhou", msg(e))));
   return json(202, { ok: true, modo });
 });
