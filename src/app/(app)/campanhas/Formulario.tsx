@@ -73,7 +73,7 @@ export async function Formulario({ id, erro }: { id?: number; erro?: string }) {
 
       <fieldset>
         <legend className={rotulo}>Produtos que contam</legend>
-        <p className="text-xs text-black/50">Contam só vendas de Nova compra aprovadas no período. Renovação, cancelada e reembolsada não entram.</p>
+        <p className="text-xs text-black/50">Na meta geral contam novas compras e renovações aprovadas no período, com ou sem vendedor. Cancelada, reembolsada e chargeback não entram.</p>
         <div className="mt-2 grid gap-1 sm:grid-cols-2">
           {d.produtos.map((p) => (
             <label key={p.id} className="flex items-center gap-2 text-sm">

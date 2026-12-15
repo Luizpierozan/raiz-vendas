@@ -36,7 +36,7 @@ export function BarraNiveis({ valor, niveis }: { valor: number; niveis: Nivel[] 
         <div className="h-full rounded-full bg-marca" style={{ width: `${pct}%` }} />
         {niveis.map((n) => (
           <div key={n.ordem} className="absolute top-0 h-3 border-l-2 border-branco" style={{ left: `${(n.vendas / topo) * 100}%` }}>
-            <span className={`absolute -top-5 -translate-x-1/2 whitespace-nowrap text-[11px] ${valor >= n.vendas ? "font-semibold text-emerald-700" : "text-black/50"}`}>
+            <span className={`absolute -top-5 whitespace-nowrap ${n.vendas >= topo ? "-translate-x-full pr-1" : "-translate-x-1/2"} text-[11px] ${valor >= n.vendas ? "font-semibold text-emerald-700" : "text-black/50"}`}>
               Meta {n.ordem}: {n.vendas}
             </span>
           </div>

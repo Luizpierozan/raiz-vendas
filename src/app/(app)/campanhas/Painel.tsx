@@ -7,7 +7,8 @@ export type PainelDados = {
   gestao: boolean;
   atualizado_em: string;
   numeros: {
-    vendas_meta: number;
+    vendas_total: number;
+    vendas_vendedor: number;
     novas_total: number;
     vendas_validas: number;
     receita_total: number | null;
@@ -25,7 +26,7 @@ export type PainelDados = {
     parcelas: number;
     parcelas_receita: number | null;
   };
-  por_dia: { dia: string; meta: number; novas: number; por_vendedor: Record<string, number> }[];
+  por_dia: { dia: string; total: number; meta: number; novas: number; por_vendedor: Record<string, number> }[];
   vendedores: {
     id: string;
     nome: string;
@@ -55,27 +56,27 @@ function Cartao({ rotulo, valor, detalhe, grande }: { rotulo: string; valor: str
 export function Numeros({ d, metas, grande }: { d: PainelDados; metas: Nivel[]; grande?: boolean }) {
   const n = d.numeros;
   const topo = metas.length ? metas[metas.length - 1].vendas : null;
-  const proxima = metas.find((m) => n.vendas_meta < m.vendas);
+  const proxima = metas.find((m) => n.vendas_total < m.vendas);
   return (
     <div className={`grid gap-3 ${d.gestao ? "sm:grid-cols-3 lg:grid-cols-6" : "sm:grid-cols-3"}`}>
       <Cartao
         grande={grande}
-        rotulo="Vendas da meta"
-        valor={String(n.vendas_meta)}
-        detalhe={proxima ? `faltam ${proxima.vendas - n.vendas_meta} para a Meta ${proxima.ordem}` : topo ? "todas as metas batidas" : "Nova compra com vendedor"}
+        rotulo="Vendas totais"
+        valor={String(n.vendas_total)}
+        detalhe={proxima ? `faltam ${proxima.vendas - n.vendas_total} para a Meta ${proxima.ordem}` : topo ? "todas as metas batidas" : "novas compras e renovações"}
       />
-      <Cartao grande={grande} rotulo="Meta alcançada" valor={topo ? pct(n.vendas_meta, topo) : "—"} detalhe={topo ? `da última meta (${topo})` : "sem meta de equipe"} />
+      <Cartao grande={grande} rotulo="Meta alcançada" valor={topo ? pct(n.vendas_total, topo) : "—"} detalhe={topo ? `da última meta (${topo})` : "sem meta geral"} />
       <Cartao
         grande={grande}
-        rotulo="Vendas da equipe"
-        valor={pct(n.vendas_meta, n.novas_total)}
-        detalhe={`${n.vendas_meta} de ${n.novas_total} novas compras tiveram vendedor`}
+        rotulo="Com vendedor"
+        valor={pct(n.vendas_vendedor, n.novas_total)}
+        detalhe={`${n.vendas_vendedor} de ${n.novas_total} novas compras tiveram vendedor`}
       />
       {d.gestao && (
         <>
           <Cartao grande={grande} rotulo="Receita total" valor={formatarMoeda(n.receita_total)} detalhe={`${n.vendas_validas} vendas aprovadas dos produtos`} />
-          <Cartao grande={grande} rotulo="Receita da equipe" valor={formatarMoeda(n.receita_meta)} detalhe="das vendas que contam na meta" />
-          <Cartao grande={grande} rotulo="Comissões" valor={formatarMoeda(n.comissoes)} detalhe={`${pct(n.comissoes ?? 0, n.receita_meta ?? 0)} da receita da equipe · bônus zerado`} />
+          <Cartao grande={grande} rotulo="Receita com vendedor" valor={formatarMoeda(n.receita_meta)} detalhe="novas compras com vendedor" />
+          <Cartao grande={grande} rotulo="Comissões" valor={formatarMoeda(n.comissoes)} detalhe={`${pct(n.comissoes ?? 0, n.receita_meta ?? 0)} da receita com vendedor · bônus zerado`} />
         </>
       )}
     </div>
@@ -110,7 +111,7 @@ export function Quebra({ d }: { d: PainelDados }) {
 
 /** Vendas por dia (barras) e acumulado com as metas (linha) — uma série por gráfico, mesmo eixo. */
 export function Graficos({ d, metas, vendedor, grande }: { d: PainelDados; metas: Nivel[]; vendedor?: string; grande?: boolean }) {
-  const serie = d.por_dia.map((p) => ({ dia: p.dia, n: vendedor ? (p.por_vendedor[vendedor] ?? 0) : p.meta }));
+  const serie = d.por_dia.map((p) => ({ dia: p.dia, n: vendedor ? (p.por_vendedor[vendedor] ?? 0) : p.total }));
   if (serie.length === 0) return null;
   const acum = serie.reduce<{ dia: string; n: number }[]>((ac, p) => [...ac, { dia: p.dia, n: (ac.at(-1)?.n ?? 0) + p.n }], []);
   const soma = acum.at(-1)?.n ?? 0;

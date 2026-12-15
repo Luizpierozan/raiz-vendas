@@ -55,7 +55,7 @@ async function Conteudo({ params }: PageProps<"/campanhas/[id]/painel">) {
 
       {c.metas_equipe.length > 0 && (
         <div className="mt-6 rounded-xl border border-black/10 bg-white px-6 pb-5 pt-3">
-          <BarraNiveis valor={d.numeros.vendas_meta} niveis={c.metas_equipe} />
+          <BarraNiveis valor={d.numeros.vendas_total} niveis={c.metas_equipe} />
         </div>
       )}
       <div className="mt-4"><Numeros d={d} metas={c.metas_equipe} grande /></div>

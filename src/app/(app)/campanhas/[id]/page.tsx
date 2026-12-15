@@ -65,7 +65,6 @@ async function Conteudo({ params, searchParams }: PageProps<"/campanhas/[id]">) 
               : `desde ${dataCurta(c.inicio)} · sem data final · dia ${c.dias_passados}`}{" "}
             <span className={`ml-1 rounded-full px-2 py-0.5 text-xs font-medium ${st.cor}`}>{st.rotulo}</span>
           </p>
-          {c.descricao && <p className="mt-2 max-w-2xl text-sm text-black/70">{c.descricao}</p>}
         </div>
         <div className="flex gap-2">
           {d.gestao && (
@@ -85,7 +84,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/campanhas/[id]">) 
         <div className="rounded-xl border border-black/10 bg-white p-4 sm:col-span-2">
           <p className="text-xs uppercase tracking-wide text-black/50">Geral da campanha</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums">
-            {c.vendas_equipe} <span className="text-base font-normal text-black/50">vendas de Nova compra</span>
+            {c.vendas_equipe} <span className="text-base font-normal text-black/50">vendas (novas compras e renovações)</span>
           </p>
           {prox && (
             <p className="text-sm text-black/60">
@@ -142,7 +141,8 @@ async function Conteudo({ params, searchParams }: PageProps<"/campanhas/[id]">) 
         <h2 className="text-sm font-semibold uppercase tracking-wide text-black/50">Por vendedor</h2>
         <div className="mt-2"><Ranking d={d} inicio={c.inicio} fim={c.fim} /></div>
         <p className="mt-2 text-xs text-black/50">
-          Contam vendas de Nova compra aprovadas no período, nos produtos da campanha, com vendedor. Parcelada conta 1 vez;
+          Meta geral: novas compras e renovações aprovadas no período, nos produtos da campanha, com ou sem vendedor.
+          Por vendedor: novas compras com vendedor (a meta do comercial ainda será definida). Parcelada conta 1 vez;
           cancelada, reembolsada e chargeback saem. Bônus: zerado até a nova política.
         </p>
       </section>

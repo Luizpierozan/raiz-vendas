@@ -40,7 +40,7 @@ async function Conteudo() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Campanhas</h1>
-          <p className="mt-1 text-sm text-black/60">Metas de vendas de Nova compra. Bônus zerado até a nova política.</p>
+          <p className="mt-1 text-sm text-black/60">Metas de vendas (novas compras e renovações). Bônus zerado até a nova política.</p>
         </div>
         {eu.papel === "admin" && (
           <Link href="/campanhas/nova" className="rounded-lg bg-marca px-4 py-1.5 text-sm font-medium text-branco hover:bg-marca-forte">
