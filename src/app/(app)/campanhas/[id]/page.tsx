@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { criarClienteServidor } from "@/lib/supabase/server";
-import { Barra, BarraNiveis, SITUACAO, dataCurta, proximoNivel, type Nivel } from "../Barra";
+import { BarraNiveis, SITUACAO, dataCurta, proximoNivel, type Nivel } from "../Barra";
+import { Graficos, Numeros, Quebra, Ranking, type PainelDados } from "../Painel";
 
 type Campanha = {
   id: number;
@@ -23,7 +24,7 @@ type Campanha = {
 
 export default function PaginaCampanha(props: PageProps<"/campanhas/[id]">) {
   return (
-    <main className="mx-auto w-full max-w-5xl flex-1 px-6 py-6">
+    <main className="mx-auto w-full max-w-7xl flex-1 px-6 py-6">
       <Suspense fallback={<p className="text-sm text-black/60">Carregando campanha…</p>}>
         <Conteudo {...props} />
       </Suspense>
@@ -33,16 +34,22 @@ export default function PaginaCampanha(props: PageProps<"/campanhas/[id]">) {
 
 async function Conteudo({ params, searchParams }: PageProps<"/campanhas/[id]">) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const { data, error } = await (await criarClienteServidor()).schema("gerenciador").rpc("campanha_ver", { p_id: Number(id) });
+  const api = (await criarClienteServidor()).schema("gerenciador");
+  const [ver, painel] = await Promise.all([
+    api.rpc("campanha_ver", { p_id: Number(id) }),
+    api.rpc("campanha_painel", { p_id: Number(id) }),
+  ]);
+  const error = ver.error ?? painel.error;
   if (error) return <p className="text-red-700">Não foi possível carregar a campanha: {error.message}</p>;
-  const c = data as Campanha;
+  const c = ver.data as Campanha;
+  const d = painel.data as PainelDados;
+  const vendedor = typeof sp.vendedor === "string" && d.vendedores.some((v) => v.id === sp.vendedor) ? sp.vendedor : undefined;
   const st = SITUACAO[c.situacao] ?? SITUACAO.inativa;
   const projecao =
     c.situacao === "em_andamento" && c.dias_total && c.dias_passados > 0
       ? Math.round((c.vendas_equipe / c.dias_passados) * c.dias_total)
       : null;
   const prox = c.metas_equipe.length > 0 ? proximoNivel(c.metas_equipe, c.vendas_equipe) : null;
-  const maxSemana = Math.max(1, ...c.por_semana.map((s) => s.vendas));
 
   return (
     <>
@@ -60,11 +67,18 @@ async function Conteudo({ params, searchParams }: PageProps<"/campanhas/[id]">) 
           </p>
           {c.descricao && <p className="mt-2 max-w-2xl text-sm text-black/70">{c.descricao}</p>}
         </div>
-        {c.pode_editar && (
-          <Link href={`/campanhas/${c.id}/editar`} className="rounded-lg border border-black/15 bg-white px-4 py-1.5 text-sm hover:bg-black/5">
-            Editar metas
-          </Link>
-        )}
+        <div className="flex gap-2">
+          {d.gestao && (
+            <Link href={`/campanhas/${c.id}/painel`} className="rounded-lg bg-marca px-4 py-1.5 text-sm font-medium text-branco hover:bg-marca-forte">
+              Modo painel
+            </Link>
+          )}
+          {c.pode_editar && (
+            <Link href={`/campanhas/${c.id}/editar`} className="rounded-lg border border-black/15 bg-white px-4 py-1.5 text-sm hover:bg-black/5">
+              Editar metas
+            </Link>
+          )}
+        </div>
       </div>
 
       <section className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -96,67 +110,42 @@ async function Conteudo({ params, searchParams }: PageProps<"/campanhas/[id]">) 
       </section>
 
       <section className="mt-6">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-black/50">Por vendedor</h2>
-        <div className="mt-2 overflow-x-auto rounded-xl border border-black/10 bg-white">
-          <table className="w-full text-sm">
-            <thead className="border-b border-black/10 text-left text-xs uppercase tracking-wide text-black/50">
-              <tr>
-                <th className="px-3 py-2 font-medium">Vendedor</th>
-                <th className="px-3 py-2 text-right font-medium">Vendas</th>
-                <th className="px-3 py-2 text-right font-medium">Meta</th>
-                <th className="w-1/3 px-3 py-2 font-medium">Progresso</th>
-              </tr>
-            </thead>
-            <tbody>
-              {c.vendedores.length === 0 && (
-                <tr><td colSpan={4} className="px-3 py-6 text-center text-black/50">Nenhuma venda ainda.</td></tr>
-              )}
-              {c.vendedores.map((v) => (
-                <tr key={v.id} className="border-b border-black/5 last:border-0">
-                  <td className="px-3 py-2">
-                    <Link href={`/vendas?vendedora=${v.id}&finalidade=nova_compra&de=${c.inicio}${c.fim ? `&ate=${c.fim}` : ""}`} className="font-medium hover:underline">
-                      {v.nome}
-                    </Link>
-                    {v.status !== "ativa" && <span className="ml-1 text-xs text-black/40">(ex-equipe)</span>}
-                  </td>
-                  <td className="px-3 py-2 text-right font-medium tabular-nums">{v.vendas}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">
-                    {v.meta ?? "—"}
-                    {v.meta_especifica && <div className="text-xs text-black/40">específica</div>}
-                  </td>
-                  <td className="px-3 py-2">
-                    <Barra valor={v.vendas} meta={v.meta} />
-                    {v.meta && (
-                      <p className="mt-1 text-xs text-black/50">
-                        {v.vendas >= v.meta ? "meta batida" : `faltam ${v.meta - v.vendas}`}
-                      </p>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-black/50">Números da campanha</h2>
+        <div className="mt-2"><Numeros d={d} metas={c.metas_equipe} /></div>
+      </section>
+
+      <section className="mt-6">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-black/50">Vendas dos produtos no período</h2>
+        <div className="mt-2"><Quebra d={d} /></div>
+      </section>
+
+      <section className="mt-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-black/50">Desempenho no tempo</h2>
+          {d.vendedores.length > 1 && (
+            <form method="get" className="flex items-center gap-2 text-sm text-black/60">
+              Vendedor
+              <select name="vendedor" defaultValue={vendedor ?? ""} className="rounded-lg border border-black/15 bg-white px-2.5 py-1 text-sm">
+                <option value="">Toda a equipe</option>
+                {d.vendedores.map((v) => (
+                  <option key={v.id} value={v.id}>{v.nome}</option>
+                ))}
+              </select>
+              <button className="rounded-lg border border-black/15 bg-white px-3 py-1 hover:bg-black/5">Ver</button>
+            </form>
+          )}
         </div>
+        <div className="mt-2"><Graficos d={d} metas={c.metas_equipe} vendedor={vendedor} /></div>
+      </section>
+
+      <section className="mt-6">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-black/50">Por vendedor</h2>
+        <div className="mt-2"><Ranking d={d} inicio={c.inicio} fim={c.fim} /></div>
         <p className="mt-2 text-xs text-black/50">
-          Contam vendas de Nova compra aprovadas no período, nos produtos da campanha. Parcelada conta 1 vez;
+          Contam vendas de Nova compra aprovadas no período, nos produtos da campanha, com vendedor. Parcelada conta 1 vez;
           cancelada, reembolsada e chargeback saem. Bônus: zerado até a nova política.
         </p>
       </section>
-
-      {c.por_semana.length > 0 && (
-        <section className="mt-6">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-black/50">Vendas por semana</h2>
-          <div className="mt-2 flex h-40 items-end gap-1 rounded-xl border border-black/10 bg-white p-4">
-            {c.por_semana.map((s) => (
-              <div key={s.semana} className="flex flex-1 flex-col items-center justify-end gap-1" title={`Semana de ${dataCurta(s.semana)}: ${s.vendas}`}>
-                <span className="text-[10px] tabular-nums text-black/50">{s.vendas}</span>
-                <div className="w-full max-w-8 rounded-t bg-marca" style={{ height: `${(s.vendas / maxSemana) * 100}%` }} />
-              </div>
-            ))}
-          </div>
-          <p className="mt-1 text-xs text-black/40">Cada barra é uma semana (segunda a domingo).</p>
-        </section>
-      )}
     </>
   );
 }
