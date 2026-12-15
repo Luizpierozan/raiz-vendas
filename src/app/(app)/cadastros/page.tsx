@@ -94,7 +94,7 @@ function Usuarios({ d, ativos }: { d: Dados; ativos: { id: string; nome: string 
       {d.pode_editar && (
         <>
           <p className="text-sm text-black/60">
-            Cadastre o e-mail Google da pessoa e avise para ela entrar em raiz-vendas.vercel.app com esse e-mail. O sistema não manda
+            Cadastre o e-mail Google da pessoa e avise para ela entrar em vendas.araizdasolucao.com com esse e-mail. O sistema não manda
             e-mail.
           </p>
           <ConvidarUsuario vendedores={ativos} />
