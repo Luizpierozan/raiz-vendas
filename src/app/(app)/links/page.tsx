@@ -61,7 +61,7 @@ async function Conteudo({ searchParams }: PageProps<"/links">) {
               <span className="block text-sm font-medium text-black/70">Ordem</span>
               <input name="ordem" type="number" defaultValue={100} className={`${campo} w-20`} />
             </label>
-            <button className="rounded-lg bg-green-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-green-900">Adicionar</button>
+            <button className="rounded-lg bg-marca px-4 py-1.5 text-sm font-medium text-branco hover:bg-marca-forte">Adicionar</button>
           </form>
 
           {d.links.length > 0 && (

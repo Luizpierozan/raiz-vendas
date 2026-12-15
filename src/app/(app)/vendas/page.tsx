@@ -12,7 +12,10 @@ import {
 
 type Filtros = {
   busca?: string;
+  /** situações escolhidas separadas por vírgula; vazio = todas */
   status?: string;
+  /** "1" quando o formulário já foi enviado (sem ele vale o padrão aprovada+completa) */
+  f?: string;
   produto?: string;
   vendedora?: string;
   finalidade?: string;
@@ -50,6 +53,14 @@ type Opcoes = {
 };
 
 const LIMITE = 50;
+const STATUS_PADRAO = "aprovada,completa";
+
+/** Situações escolhidas: vêm repetidas (?status=a&status=b) ou juntas (?status=a,b). */
+function situacoes(v: string | string[] | undefined, enviado: boolean) {
+  const lista = (Array.isArray(v) ? v : v ? [v] : []).flatMap((x) => x.split(",")).filter((x) => x in STATUS_VENDA);
+  if (!enviado && lista.length === 0) return STATUS_PADRAO;
+  return lista.join(",") || undefined;
+}
 
 function texto(v: string | string[] | undefined) {
   const s = Array.isArray(v) ? v[0] : v;
@@ -71,7 +82,8 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/vendas">["
   const sp = await searchParams;
   const f: Filtros = {
     busca: texto(sp.busca),
-    status: texto(sp.status),
+    status: situacoes(sp.status, texto(sp.f) === "1"),
+    f: "1",
     produto: texto(sp.produto),
     vendedora: texto(sp.vendedora),
     finalidade: texto(sp.finalidade),
@@ -161,10 +173,12 @@ function LinhaVenda({ v }: { v: Venda }) {
     <tr className="border-b border-black/5 align-top last:border-0 hover:bg-black/[0.02]">
       <td className="whitespace-nowrap px-3 py-2">
         <div>{formatarData(v.data)}</div>
-        <div className="font-mono text-xs text-black/40">{v.transacao_hotmart ?? v.transacao}</div>
+        <Link href={`/vendas/${encodeURIComponent(v.transacao)}`} className="font-mono text-xs text-black/40 hover:underline">
+          {v.transacao_hotmart ?? v.transacao}
+        </Link>
       </td>
       <td className="px-3 py-2">
-        <Link href={`/vendas/${encodeURIComponent(v.transacao)}`} className="font-medium text-green-900 hover:underline">
+        <Link href={`/vendas/${encodeURIComponent(v.transacao)}`} className="font-medium text-marca-texto hover:underline">
           {v.cliente.nome ?? "—"}
         </Link>
         <div className="text-xs text-black/50">
@@ -219,14 +233,8 @@ function FormFiltros({ f, o }: { f: Filtros; o: Opcoes }) {
         placeholder="Nome, e-mail, CPF/CNPJ ou transação"
         className={`${campo} sm:col-span-2`}
       />
-      <select name="status" defaultValue={f.status ?? ""} className={campo}>
-        <option value="">Todos os status</option>
-        {Object.entries(STATUS_VENDA).map(([k, s]) => (
-          <option key={k} value={k}>
-            {s.rotulo}
-          </option>
-        ))}
-      </select>
+      <input type="hidden" name="f" value="1" />
+      <EscolhaSituacao escolhidas={f.status ? f.status.split(",") : []} campo={campo} />
       <select name="finalidade" defaultValue={f.finalidade ?? ""} className={campo}>
         <option value="">Todas as finalidades</option>
         {Object.entries(FINALIDADE).map(([k, r]) => (
@@ -261,7 +269,7 @@ function FormFiltros({ f, o }: { f: Filtros; o: Opcoes }) {
         <input type="date" name="ate" defaultValue={f.ate} className={`${campo} flex-1`} />
       </label>
       <div className="flex gap-2 sm:col-span-2 lg:col-span-4">
-        <button className="rounded-lg bg-green-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-green-900">
+        <button className="rounded-lg bg-marca px-4 py-1.5 text-sm font-medium text-branco hover:bg-marca-forte">
           Filtrar
         </button>
         <Link href="/vendas" className="rounded-lg px-3 py-1.5 text-sm text-black/60 hover:bg-black/5">
@@ -269,6 +277,33 @@ function FormFiltros({ f, o }: { f: Filtros; o: Opcoes }) {
         </Link>
       </div>
     </form>
+  );
+}
+
+function EscolhaSituacao({ escolhidas, campo }: { escolhidas: string[]; campo: string }) {
+  const resumo =
+    escolhidas.length === 0
+      ? "Todas as situações"
+      : escolhidas.map((k) => STATUS_VENDA[k]?.rotulo ?? k).join(", ");
+  return (
+    <details className="group relative">
+      <summary className={`${campo} flex cursor-pointer list-none items-center justify-between gap-2`}>
+        <span className="truncate">
+          <span className="text-black/50">Situação: </span>
+          {resumo}
+        </span>
+        <span className="text-black/40 transition group-open:rotate-180">▾</span>
+      </summary>
+      <div className="absolute z-20 mt-1 w-full min-w-56 rounded-lg border border-black/15 bg-white p-2 shadow-lg">
+        {Object.entries(STATUS_VENDA).map(([k, s]) => (
+          <label key={k} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-black/5">
+            <input type="checkbox" name="status" value={k} defaultChecked={escolhidas.includes(k)} className="accent-[var(--color-marca)]" />
+            <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${s.cor}`}>{s.rotulo}</span>
+          </label>
+        ))}
+        <p className="px-2 pt-1 text-xs text-black/40">Nenhuma marcada = todas.</p>
+      </div>
+    </details>
   );
 }
 

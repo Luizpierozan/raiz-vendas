@@ -54,7 +54,7 @@ export function ClassificarOferta({
             onClick={(e) => {
               if (!window.confirm(aviso)) e.preventDefault();
             }}
-            className="rounded-lg bg-green-800 px-3 py-1 text-xs font-medium text-white hover:bg-green-900"
+            className="rounded-lg bg-marca px-3 py-1 text-xs font-medium text-branco hover:bg-marca-forte"
           >
             Salvar
           </button>

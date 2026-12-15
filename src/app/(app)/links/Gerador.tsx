@@ -48,7 +48,7 @@ function BotaoCopiar({ texto }: { texto: string }) {
         setOk(true);
         setTimeout(() => setOk(false), 2000);
       }}
-      className="shrink-0 rounded-lg bg-green-800 px-3 py-1.5 text-xs font-medium text-white hover:bg-green-900"
+      className="shrink-0 rounded-lg bg-marca px-3 py-1.5 text-xs font-medium text-branco hover:bg-marca-forte"
     >
       {ok ? "Copiado ✓" : "Copiar link"}
     </button>
@@ -146,7 +146,7 @@ export function Gerador({ vendedores, links }: { vendedores: Vendedor[]; links: 
             type="button"
             onClick={analisar}
             disabled={analisando}
-            className="rounded-lg border border-green-800 px-3 py-1.5 text-sm font-medium text-green-900 hover:bg-green-50 disabled:opacity-50"
+            className="rounded-lg border border-marca px-3 py-1.5 text-sm font-medium text-marca-texto hover:bg-marca-suave disabled:opacity-50"
           >
             {analisando ? "Lendo…" : "Gerar"}
           </button>

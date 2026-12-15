@@ -43,7 +43,7 @@ async function Conteudo() {
           <p className="mt-1 text-sm text-black/60">Metas de vendas de Nova compra. Bônus zerado até a nova política.</p>
         </div>
         {eu.papel === "admin" && (
-          <Link href="/campanhas/nova" className="rounded-lg bg-green-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-green-900">
+          <Link href="/campanhas/nova" className="rounded-lg bg-marca px-4 py-1.5 text-sm font-medium text-branco hover:bg-marca-forte">
             Nova campanha
           </Link>
         )}
@@ -58,7 +58,7 @@ async function Conteudo() {
         {itens.map((c) => {
           const st = SITUACAO[c.situacao] ?? SITUACAO.inativa;
           return (
-            <Link key={c.id} href={`/campanhas/${c.id}`} className="rounded-xl border border-black/10 bg-white p-4 hover:border-green-800">
+            <Link key={c.id} href={`/campanhas/${c.id}`} className="rounded-xl border border-black/10 bg-white p-4 hover:border-marca">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="font-medium">{c.nome}</p>
                 <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${st.cor}`}>{st.rotulo}</span>

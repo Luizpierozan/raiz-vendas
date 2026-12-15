@@ -150,7 +150,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/campanhas/[id]">) 
             {c.por_semana.map((s) => (
               <div key={s.semana} className="flex flex-1 flex-col items-center justify-end gap-1" title={`Semana de ${dataCurta(s.semana)}: ${s.vendas}`}>
                 <span className="text-[10px] tabular-nums text-black/50">{s.vendas}</span>
-                <div className="w-full max-w-8 rounded-t bg-green-800" style={{ height: `${(s.vendas / maxSemana) * 100}%` }} />
+                <div className="w-full max-w-8 rounded-t bg-marca" style={{ height: `${(s.vendas / maxSemana) * 100}%` }} />
               </div>
             ))}
           </div>

@@ -137,7 +137,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/cobranca/[transaca
                 <span className="block text-sm font-medium text-black/70">Anotação</span>
                 <textarea name="nota" rows={3} maxLength={2000} placeholder="O que foi conversado…" className={campo} />
               </label>
-              <button className="rounded-lg bg-green-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-green-900">Registrar</button>
+              <button className="rounded-lg bg-marca px-4 py-1.5 text-sm font-medium text-branco hover:bg-marca-forte">Registrar</button>
             </form>
           ) : (
             <p className="mt-2 text-sm text-black/50">Você só consulta esta cobrança.</p>

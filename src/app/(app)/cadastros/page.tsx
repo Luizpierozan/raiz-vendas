@@ -72,7 +72,7 @@ async function Conteudo({ searchParams }: PageProps<"/cadastros">) {
           <Link
             key={a}
             href={`/cadastros?aba=${a}`}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${a === aba ? "border-green-800 font-medium text-green-900" : "border-transparent text-black/60 hover:text-black"}`}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm ${a === aba ? "border-marca font-medium text-marca-texto" : "border-transparent text-black/60 hover:text-black"}`}
           >
             {r}
           </Link>
@@ -180,7 +180,7 @@ function Vendedores({ d, hoje }: { d: Dados; hoje: string }) {
                           <input name="nome" defaultValue={v.nome} required className="rounded border border-black/15 px-2 py-1" />
                           <input name="apelido" defaultValue={v.apelido ?? ""} placeholder="Apelido" className="rounded border border-black/15 px-2 py-1" />
                           <input name="email" type="email" defaultValue={v.email ?? ""} placeholder="E-mail" className="rounded border border-black/15 px-2 py-1" />
-                          <button className="justify-self-start rounded bg-green-800 px-2.5 py-1 font-medium text-white">Salvar</button>
+                          <button className="justify-self-start rounded bg-marca px-2.5 py-1 font-medium text-branco">Salvar</button>
                         </form>
                       </details>
                     )}
@@ -214,7 +214,7 @@ function Vendedores({ d, hoje }: { d: Dados; hoje: string }) {
                         <input type="hidden" name="email" value={v.email} />
                         <input type="hidden" name="papel" value="vendedora" />
                         <input type="hidden" name="vendedor_id" value={v.id} />
-                        <button className="text-green-800 hover:underline" title={`Convidar ${v.email}`}>
+                        <button className="text-marca-texto hover:underline" title={`Convidar ${v.email}`}>
                           Convidar
                         </button>
                       </form>
@@ -256,7 +256,7 @@ function Canais({ d }: { d: Dados }) {
             <span className="block text-sm font-medium text-black/70">Grupo (opcional)</span>
             <input name="grupo" placeholder="Ex.: Orgânico" className="rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-sm" />
           </label>
-          <button className="rounded-lg bg-green-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-900">Criar canal</button>
+          <button className="rounded-lg bg-marca px-3 py-1.5 text-sm font-medium text-branco hover:bg-marca-forte">Criar canal</button>
           {d.canais.length > 0 && (
             <p className="w-full text-xs text-black/50">
               Canais: {d.canais.map((c) => `${c.nome}${c.grupo ? ` (${c.grupo})` : ""} · ${c.codigos} código(s)`).join(" — ")}

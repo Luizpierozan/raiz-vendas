@@ -19,7 +19,7 @@ export function CorrigirVendedor({
   const [escolha, setEscolha] = useState("");
   if (!aberto) {
     return (
-      <button type="button" onClick={() => setAberto(true)} className="text-xs text-green-800 hover:underline">
+      <button type="button" onClick={() => setAberto(true)} className="text-xs text-marca-texto hover:underline">
         Corrigir vendedor
       </button>
     );
@@ -66,7 +66,7 @@ export function CorrigirVendedor({
             )
               e.preventDefault();
           }}
-          className="rounded-lg bg-green-800 px-3 py-1 text-xs font-medium text-white"
+          className="rounded-lg bg-marca px-3 py-1 text-xs font-medium text-branco"
         >
           Salvar correção
         </button>

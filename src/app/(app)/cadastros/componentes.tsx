@@ -7,7 +7,7 @@ import { PAPEIS } from "./tipos";
 export type OpcaoVendedor = { id: string; nome: string };
 
 const campo = "rounded-lg border border-black/15 bg-white px-2.5 py-1.5 text-sm";
-const botao = "rounded-lg bg-green-800 px-3 py-1.5 text-sm font-medium text-white hover:bg-green-900";
+const botao = "rounded-lg bg-marca px-3 py-1.5 text-sm font-medium text-branco hover:bg-marca-forte";
 
 /** Formulário de convite: o vendedor só aparece quando o papel é vendedor. */
 export function ConvidarUsuario({ vendedores }: { vendedores: OpcaoVendedor[] }) {
@@ -89,7 +89,7 @@ export function EditarUsuario({
               ))}
             </select>
           )}
-          {mudou && <button className="rounded-lg bg-green-800 px-2.5 py-1 text-xs font-medium text-white">Salvar</button>}
+          {mudou && <button className="rounded-lg bg-marca px-2.5 py-1 text-xs font-medium text-branco">Salvar</button>}
         </form>
       )}
       <form action={salvarUsuario}>
@@ -213,7 +213,7 @@ export function StatusVendedor({ id, nome, ativo, hoje }: { id: string; nome: st
           )
             e.preventDefault();
         }}
-        className="rounded-lg bg-red-700 px-2.5 py-1 text-xs font-medium text-white"
+        className="rounded-lg bg-red-700 px-2.5 py-1 text-xs font-medium text-branco"
       >
         Confirmar
       </button>
@@ -250,7 +250,7 @@ export function CanalDoCodigo({
         ))}
       </select>
       {mudou && (
-        <button className="rounded-lg bg-green-800 px-2.5 py-1 text-xs font-medium text-white" title={`${vendas} venda(s) aprovada(s) com esse código`}>
+        <button className="rounded-lg bg-marca px-2.5 py-1 text-xs font-medium text-branco" title={`${vendas} venda(s) aprovada(s) com esse código`}>
           Salvar
         </button>
       )}

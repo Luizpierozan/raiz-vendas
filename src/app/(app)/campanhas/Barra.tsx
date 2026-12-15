@@ -4,7 +4,7 @@ export function Barra({ valor, meta }: { valor: number; meta: number | null }) {
   const pct = Math.min(100, Math.round((valor / meta) * 100));
   return (
     <div className="h-2 w-full overflow-hidden rounded-full bg-black/10" title={`${pct}%`}>
-      <div className={`h-full rounded-full ${valor >= meta ? "bg-emerald-600" : "bg-green-800"}`} style={{ width: `${pct}%` }} />
+      <div className={`h-full rounded-full ${valor >= meta ? "bg-marca" : "bg-marca/55"}`} style={{ width: `${pct}%` }} />
     </div>
   );
 }
@@ -33,9 +33,9 @@ export function BarraNiveis({ valor, niveis }: { valor: number; niveis: Nivel[] 
   return (
     <div className="pt-5">
       <div className="relative h-3 w-full rounded-full bg-black/10">
-        <div className="h-full rounded-full bg-green-800" style={{ width: `${pct}%` }} />
+        <div className="h-full rounded-full bg-marca" style={{ width: `${pct}%` }} />
         {niveis.map((n) => (
-          <div key={n.ordem} className="absolute top-0 h-3 border-l-2 border-white" style={{ left: `${(n.vendas / topo) * 100}%` }}>
+          <div key={n.ordem} className="absolute top-0 h-3 border-l-2 border-branco" style={{ left: `${(n.vendas / topo) * 100}%` }}>
             <span className={`absolute -top-5 -translate-x-1/2 whitespace-nowrap text-[11px] ${valor >= n.vendas ? "font-semibold text-emerald-700" : "text-black/50"}`}>
               Meta {n.ordem}: {n.vendas}
             </span>

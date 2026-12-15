@@ -147,7 +147,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/comissoes"
               </option>
             ))}
           </select>
-          <button className="rounded-lg bg-green-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-green-900">
+          <button className="rounded-lg bg-marca px-4 py-1.5 text-sm font-medium text-branco hover:bg-marca-forte">
             Ver mês
           </button>
         </form>
@@ -194,7 +194,7 @@ async function Conteudo({ searchParams }: { searchParams: PageProps<"/comissoes"
                 {r.vendedoras.map((v) => (
                   <tr
                     key={v.id}
-                    className={`border-b border-black/5 last:border-0 hover:bg-black/[0.02] ${v.id === f.vendedora ? "bg-green-50" : ""}`}
+                    className={`border-b border-black/5 last:border-0 hover:bg-black/[0.02] ${v.id === f.vendedora ? "bg-marca-suave" : ""}`}
                   >
                     <td className="px-3 py-2">
                       <Link
@@ -295,13 +295,13 @@ function Cartoes({ t, f }: { t: Totais; f: Filtros }) {
         const corpo = (
           <>
             <p className="text-xs uppercase tracking-wide text-black/50">{c.rotulo}</p>
-            <p className={`mt-1 text-xl font-semibold tabular-nums ${c.destaque ? "text-green-900" : ""}`}>{c.valor}</p>
+            <p className={`mt-1 text-xl font-semibold tabular-nums ${c.destaque ? "text-marca-texto" : ""}`}>{c.valor}</p>
             <p className="mt-1 text-xs text-black/50">{c.nota}</p>
           </>
         );
-        const cls = `rounded-xl border bg-white p-4 ${ativo ? "border-green-800" : "border-black/10"}`;
+        const cls = `rounded-xl border bg-white p-4 ${ativo ? "border-marca" : "border-black/10"}`;
         return c.status ? (
-          <Link key={c.rotulo} href={link(f, { status: ativo ? undefined : c.status })} className={`${cls} hover:border-green-800`}>
+          <Link key={c.rotulo} href={link(f, { status: ativo ? undefined : c.status })} className={`${cls} hover:border-marca`}>
             {corpo}
           </Link>
         ) : (

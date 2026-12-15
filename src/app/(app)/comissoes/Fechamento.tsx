@@ -56,7 +56,7 @@ export async function Fechamento({ competencia, hoje }: { competencia: string; h
         </div>
         <div className="text-right">
           <p className="text-xs uppercase tracking-wide text-black/50">{f.status === "pago" ? "Total pago" : "Total a pagar"}</p>
-          <p className="text-xl font-semibold tabular-nums text-green-900">{formatarMoeda(f.total_a_pagar)}</p>
+          <p className="text-xl font-semibold tabular-nums text-marca-texto">{formatarMoeda(f.total_a_pagar)}</p>
         </div>
       </div>
 
@@ -113,7 +113,7 @@ export async function Fechamento({ competencia, hoje }: { competencia: string; h
               <input type="hidden" name="competencia" value={f.competencia} />
               <BotaoConfirmar
                 mensagem={`Fechar ${mes}? Total a pagar: ${formatarMoeda(f.total_a_pagar)}.`}
-                className={`${botao} bg-green-800 text-white hover:bg-green-900`}
+                className={`${botao} bg-marca text-branco hover:bg-marca-forte`}
               >
                 Fechar {mes}
               </BotaoConfirmar>
@@ -130,7 +130,7 @@ export async function Fechamento({ competencia, hoje }: { competencia: string; h
               </label>
               <BotaoConfirmar
                 mensagem={`Marcar ${mes} como pago (${formatarMoeda(f.total_a_pagar)})? Depois disso não dá para reabrir.`}
-                className={`${botao} bg-green-800 text-white hover:bg-green-900`}
+                className={`${botao} bg-marca text-branco hover:bg-marca-forte`}
               >
                 Marcar como pago
               </BotaoConfirmar>

@@ -81,7 +81,7 @@ async function Conteudo({ searchParams }: PageProps<"/cobranca">) {
           <Link
             key={f}
             href={url(f)}
-            className={`-mb-px border-b-2 px-3 py-2 text-sm ${f === filtro ? "border-green-800 font-medium text-green-900" : "border-transparent text-black/60 hover:text-black"}`}
+            className={`-mb-px border-b-2 px-3 py-2 text-sm ${f === filtro ? "border-marca font-medium text-marca-texto" : "border-transparent text-black/60 hover:text-black"}`}
           >
             {r}
           </Link>
@@ -117,7 +117,7 @@ async function Conteudo({ searchParams }: PageProps<"/cobranca">) {
             </select>
           </label>
         )}
-        <button className="rounded-lg border border-green-800 px-3 py-1.5 text-sm font-medium text-green-900 hover:bg-green-50">Filtrar</button>
+        <button className="rounded-lg border border-marca px-3 py-1.5 text-sm font-medium text-marca-texto hover:bg-marca-suave">Filtrar</button>
       </form>
 
       {filtro !== "recuperadas" && (
@@ -152,7 +152,7 @@ async function Conteudo({ searchParams }: PageProps<"/cobranca">) {
                 return (
                   <tr key={i.transacao} className="border-t border-black/5 align-top">
                     <td className="px-3 py-2">
-                      <Link href={`/cobranca/${encodeURIComponent(i.transacao)}`} className="font-medium text-green-900 hover:underline">
+                      <Link href={`/cobranca/${encodeURIComponent(i.transacao)}`} className="font-medium text-marca-texto hover:underline">
                         {i.comprador ?? "—"}
                       </Link>
                       <p className="text-xs text-black/60">

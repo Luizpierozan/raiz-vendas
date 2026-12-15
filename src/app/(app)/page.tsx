@@ -26,15 +26,15 @@ async function Conteudo() {
     <section className="space-y-4">
       <h1 className="text-2xl font-semibold">Olá, {eu.vendedora?.nome ?? eu.email}.</h1>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Link href="/vendas" className="rounded-xl border border-black/10 bg-white p-5 hover:border-green-800">
+        <Link href="/vendas" className="rounded-xl border border-black/10 bg-white p-5 hover:border-marca">
           <p className="font-medium">Vendas</p>
           <p className="mt-1 text-sm text-black/60">Lista, filtros e busca por cliente, e-mail ou CPF.</p>
         </Link>
-        <Link href="/comissoes" className="rounded-xl border border-black/10 bg-white p-5 hover:border-green-800">
+        <Link href="/comissoes" className="rounded-xl border border-black/10 bg-white p-5 hover:border-marca">
           <p className="font-medium">Comissões</p>
           <p className="mt-1 text-sm text-black/60">Por mês e por vendedor: a pagar, pago, estornos e cada lançamento.</p>
         </Link>
-        <Link href="/campanhas" className="rounded-xl border border-black/10 bg-white p-5 hover:border-green-800">
+        <Link href="/campanhas" className="rounded-xl border border-black/10 bg-white p-5 hover:border-marca">
           <p className="font-medium">Campanhas</p>
           <p className="mt-1 text-sm text-black/60">Metas da equipe e de cada vendedor, com o progresso de Nova compra.</p>
         </Link>

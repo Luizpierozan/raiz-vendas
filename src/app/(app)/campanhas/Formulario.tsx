@@ -111,7 +111,7 @@ export async function Formulario({ id, erro }: { id?: number; erro?: string }) {
       </p>
 
       <div className="flex gap-2">
-        <button className="rounded-lg bg-green-800 px-4 py-1.5 text-sm font-medium text-white hover:bg-green-900">Salvar</button>
+        <button className="rounded-lg bg-marca px-4 py-1.5 text-sm font-medium text-branco hover:bg-marca-forte">Salvar</button>
         <Link href={c ? `/campanhas/${c.id}` : "/campanhas"} className="rounded-lg px-3 py-1.5 text-sm text-black/60 hover:bg-black/5">
           Cancelar
         </Link>

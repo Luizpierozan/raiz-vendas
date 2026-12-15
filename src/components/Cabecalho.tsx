@@ -1,75 +1,55 @@
+import Image from "next/image";
 import Link from "next/link";
 import { buscarEu } from "@/lib/eu";
 import { criarClienteServidor } from "@/lib/supabase/server";
+import { MenuUsuario, Navegacao, type ItemMenu } from "./Navegacao";
 
 const PAPEL: Record<string, string> = { admin: "Administrador", gestor: "Gestor", vendedora: "Vendedor" };
 
 export async function Cabecalho() {
   const { eu } = await buscarEu();
+  const gestao = eu.papel === "admin" || eu.papel === "gestor";
   // Ofertas novas com venda ainda a classificar (só o admin vê o contador)
   let pendentes = 0;
   if (eu.papel === "admin") {
     const r = await (await criarClienteServidor()).schema("gerenciador").rpc("ofertas_pendentes");
     pendentes = typeof r.data === "number" ? r.data : 0;
   }
+  const itens: ItemMenu[] = [
+    { href: "/vendas", rotulo: "Vendas", icone: "vendas" },
+    { href: "/comissoes", rotulo: "Comissões", icone: "comissoes" },
+    { href: "/campanhas", rotulo: "Campanhas", icone: "campanhas" },
+    { href: "/cobranca", rotulo: "Cobrança", icone: "cobranca" },
+    { href: "/links", rotulo: "Links", icone: "links" },
+    ...(gestao
+      ? ([
+          {
+            href: "/produtos",
+            rotulo: "Produtos",
+            icone: "produtos",
+            aviso: pendentes,
+            avisoTitulo: `${pendentes} oferta(s) com venda a classificar`,
+          },
+          { href: "/cadastros", rotulo: "Cadastros", icone: "cadastros" },
+        ] as ItemMenu[])
+      : []),
+    ...(eu.papel === "admin" ? ([{ href: "/conferencia", rotulo: "Conferência", icone: "conferencia" }] as ItemMenu[]) : []),
+  ];
   return (
-    <header className="border-b border-black/10 bg-white">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
-        <Link href="/" className="font-semibold text-green-900">
-          Raiz Vendas
+    <header className="sticky top-0 z-30 border-b border-black/10 bg-white/90 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center gap-5 px-6 py-2.5">
+        <Link href="/" className="shrink-0" aria-label="Raiz Vendas — início">
+          <Image src="/logo.png" alt="A Raiz da Solução" width={120} height={44} priority className="h-10 w-auto dark:hidden" />
+          <Image src="/logo-branca.png" alt="A Raiz da Solução" width={120} height={42} priority className="hidden h-10 w-auto dark:block" />
         </Link>
-        {eu.convidado && (
-          <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-            <Link href="/vendas" className="text-black/70 hover:text-black">
-              Vendas
-            </Link>
-            <Link href="/comissoes" className="text-black/70 hover:text-black">
-              Comissões
-            </Link>
-            <Link href="/campanhas" className="text-black/70 hover:text-black">
-              Campanhas
-            </Link>
-            <Link href="/cobranca" className="text-black/70 hover:text-black">
-              Cobrança
-            </Link>
-            <Link href="/links" className="text-black/70 hover:text-black">
-              Links
-            </Link>
-            {(eu.papel === "admin" || eu.papel === "gestor") && (
-              <Link href="/produtos" className="text-black/70 hover:text-black">
-                Produtos
-                {pendentes > 0 && (
-                  <span
-                    title={`${pendentes} oferta(s) com venda a classificar`}
-                    className="ml-1 rounded-full bg-red-600 px-1.5 py-0.5 text-[10px] font-semibold text-white"
-                  >
-                    {pendentes}
-                  </span>
-                )}
-              </Link>
-            )}
-            {(eu.papel === "admin" || eu.papel === "gestor") && (
-              <Link href="/cadastros" className="text-black/70 hover:text-black">
-                Cadastros
-              </Link>
-            )}
-            {eu.papel === "admin" && (
-              <Link href="/conferencia" className="text-black/70 hover:text-black">
-                Conferência
-              </Link>
-            )}
-          </nav>
-        )}
-        <div className="ml-auto flex items-center gap-4 text-sm text-black/60">
-          {eu.convidado && (
-            <span>
-              {eu.vendedora?.nome ?? eu.email} · {PAPEL[eu.papel ?? ""] ?? eu.papel}
-            </span>
-          )}
+        <div className="min-w-0 flex-1">{eu.convidado && <Navegacao itens={itens} />}</div>
+        {eu.convidado ? (
+          <MenuUsuario nome={eu.vendedora?.nome ?? eu.email ?? ""} papel={PAPEL[eu.papel ?? ""] ?? eu.papel ?? ""} />
+        ) : (
           <form action="/sair" method="post">
-            <button className="hover:underline">Sair</button>
+            <button className="text-sm text-black/60 hover:underline">Sair</button>
           </form>
-        </div>
+        )}
       </div>
     </header>
   );
