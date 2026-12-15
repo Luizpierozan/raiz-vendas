@@ -70,3 +70,11 @@ export const STATUS_COMISSAO: Record<string, { rotulo: string; cor: string }> = 
   cancelada: { rotulo: "Cancelada", cor: "bg-stone-200 text-stone-500" },
   estornada: { rotulo: "Estornada", cor: "bg-orange-100 text-orange-800" },
 };
+
+/** Tipo do lançamento de comissão → prefixo mostrado antes da situação. */
+export const LANCAMENTO: Record<string, string> = {
+  comissao: "",
+  estorno: "Estorno · ",
+  correcao_comissao: "Correção · ",
+  correcao_estorno: "Estorno por correção · ",
+};

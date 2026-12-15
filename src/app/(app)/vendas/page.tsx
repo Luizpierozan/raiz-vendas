@@ -164,7 +164,9 @@ function LinhaVenda({ v }: { v: Venda }) {
         <div className="font-mono text-xs text-black/40">{v.transacao_hotmart ?? v.transacao}</div>
       </td>
       <td className="px-3 py-2">
-        <div className="font-medium">{v.cliente.nome ?? "—"}</div>
+        <Link href={`/vendas/${encodeURIComponent(v.transacao)}`} className="font-medium text-green-900 hover:underline">
+          {v.cliente.nome ?? "—"}
+        </Link>
         <div className="text-xs text-black/50">
           {[v.cliente.email, doc, v.cliente.telefone].filter(Boolean).join(" · ")}
         </div>

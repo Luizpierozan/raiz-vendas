@@ -4,6 +4,7 @@ import { criarClienteServidor } from "@/lib/supabase/server";
 import { Fechamento } from "./Fechamento";
 import {
   FINALIDADE,
+  LANCAMENTO,
   STATUS_COMISSAO,
   formatarCompetencia,
   formatarData,
@@ -37,7 +38,7 @@ type Lancamento = {
   id: number;
   transacao: string;
   transacao_hotmart: string | null;
-  lancamento: "comissao" | "estorno";
+  lancamento: "comissao" | "estorno" | "correcao_comissao" | "correcao_estorno";
   aprovado_em: string | null;
   venda_status: string;
   finalidade: string;
@@ -352,7 +353,7 @@ function LinhaLancamento({ c, mostrarVendedora }: { c: Lancamento; mostrarVended
       </td>
       <td className="px-3 py-2">
         <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${st.cor}`}>
-          {c.lancamento === "estorno" ? "Estorno · " : ""}
+          {LANCAMENTO[c.lancamento] ?? ""}
           {st.rotulo}
         </span>
         {c.motivo && <div className="mt-1 max-w-56 text-xs text-black/50">{c.motivo}</div>}
