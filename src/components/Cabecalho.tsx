@@ -45,6 +45,11 @@ export async function Cabecalho() {
                 )}
               </Link>
             )}
+            {(eu.papel === "admin" || eu.papel === "gestor") && (
+              <Link href="/cadastros" className="text-black/70 hover:text-black">
+                Cadastros
+              </Link>
+            )}
             {eu.papel === "admin" && (
               <Link href="/conferencia" className="text-black/70 hover:text-black">
                 Conferência
