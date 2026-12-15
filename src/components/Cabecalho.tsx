@@ -29,6 +29,9 @@ export async function Cabecalho() {
             <Link href="/campanhas" className="text-black/70 hover:text-black">
               Campanhas
             </Link>
+            <Link href="/links" className="text-black/70 hover:text-black">
+              Links
+            </Link>
             {(eu.papel === "admin" || eu.papel === "gestor") && (
               <Link href="/produtos" className="text-black/70 hover:text-black">
                 Produtos
