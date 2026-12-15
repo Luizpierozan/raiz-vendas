@@ -69,13 +69,13 @@ export function Numeros({ d, metas, grande }: { d: PainelDados; metas: Nivel[]; 
       <Cartao
         grande={grande}
         rotulo="Com vendedor"
-        valor={pct(n.vendas_vendedor, n.novas_total)}
-        detalhe={`${n.vendas_vendedor} de ${n.novas_total} novas compras tiveram vendedor`}
+        valor={pct(n.vendas_vendedor, n.vendas_total)}
+        detalhe={`${n.vendas_vendedor} de ${n.vendas_total} vendas tiveram vendedor`}
       />
       {d.gestao && (
         <>
           <Cartao grande={grande} rotulo="Receita total" valor={formatarMoeda(n.receita_total)} detalhe={`${n.vendas_validas} vendas aprovadas dos produtos`} />
-          <Cartao grande={grande} rotulo="Receita com vendedor" valor={formatarMoeda(n.receita_meta)} detalhe="novas compras com vendedor" />
+          <Cartao grande={grande} rotulo="Receita com vendedor" valor={formatarMoeda(n.receita_meta)} detalhe="vendas com vendedor" />
           <Cartao grande={grande} rotulo="Comissões" valor={formatarMoeda(n.comissoes)} detalhe={`${pct(n.comissoes ?? 0, n.receita_meta ?? 0)} da receita com vendedor · bônus zerado`} />
         </>
       )}

@@ -142,7 +142,7 @@ async function Conteudo({ params, searchParams }: PageProps<"/campanhas/[id]">) 
         <div className="mt-2"><Ranking d={d} inicio={c.inicio} fim={c.fim} /></div>
         <p className="mt-2 text-xs text-black/50">
           Meta geral: novas compras e renovações aprovadas no período, nos produtos da campanha, com ou sem vendedor.
-          Por vendedor: novas compras com vendedor (a meta do comercial ainda será definida). Parcelada conta 1 vez;
+          Por vendedor: as mesmas vendas, quando têm vendedor (a meta do comercial ainda será definida). Parcelada conta 1 vez;
           cancelada, reembolsada e chargeback saem. Bônus: zerado até a nova política.
         </p>
       </section>
